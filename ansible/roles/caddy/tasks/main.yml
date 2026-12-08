@@ -1,0 +1,47 @@
+- name: Check for shared Docker network
+  ansible.builtin.command: docker network inspect web
+  register: caddy_web_net
+  failed_when: false
+  changed_when: false
+
+- name: Create shared Docker network for the reverse proxy
+  ansible.builtin.command: docker network create web
+  when: caddy_web_net.rc != 0
+  changed_when: true
+
+- name: Create Caddy directories
+  ansible.builtin.file:
+    path: "{{ caddy_root }}/{{ item }}"
+    state: directory
+    owner: "{{ deploy_user }}"
+    group: "{{ deploy_user }}"
+    mode: "0755"
+  loop: ["", sites]
+
+- name: Copy Caddy compose file and Caddyfile
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ caddy_root }}/{{ item.dest }}"
+    owner: "{{ deploy_user }}"
+    group: "{{ deploy_user }}"
+    mode: "0644"
+  loop:
+    - { src: compose.yml.j2, dest: compose.yml }
+    - { src: Caddyfile.j2, dest: Caddyfile }
+  notify: Restart caddy
+
+- name: Copy site configs
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../caddy/sites/"
+    dest: "{{ caddy_root }}/sites/"
+    owner: "{{ deploy_user }}"
+    group: "{{ deploy_user }}"
+    mode: "0644"
+  notify: Reload caddy
+
+- name: Start Caddy
+  ansible.builtin.command: docker compose up -d
+  args:
+    chdir: "{{ caddy_root }}"
+  register: caddy_up
+  changed_when: "'Started' in caddy_up.stderr or 'Created' in caddy_up.stderr"

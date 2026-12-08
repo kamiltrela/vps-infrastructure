@@ -1,0 +1,21 @@
+# Example compose.yml for an app repo.
+services:
+  web:
+    image: ghcr.io/${GHCR_OWNER}/my-app:${IMAGE_TAG:-latest}
+    container_name: my-app-web
+    restart: unless-stopped
+    env_file: .env          # created by hand on the VPS, never committed
+    networks: [web]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+
+networks:
+  web:
+    external: true

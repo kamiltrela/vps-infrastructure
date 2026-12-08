@@ -1,0 +1,15 @@
+# Admin account you SSH in as. Must have your public key.
+admin_user: kam
+admin_ssh_pubkey_file: ~/.ssh/id_ed25519.pub
+
+# Account GitHub Actions uses to deploy. Its key is generated per-repo (see README).
+deploy_user: deploy
+deploy_ssh_pubkey_file: files/deploy_key.pub
+
+ssh_port: 22
+swap_size_mb: 2048
+timezone: America/Toronto
+
+apps_root: /opt/apps
+caddy_root: /opt/caddy
+acme_email: ""   # optional: email for Let's Encrypt expiry notices

@@ -1,0 +1,4 @@
+ansible/inventory.ini
+ansible/files/*
+!ansible/files/.gitkeep
+*.retry

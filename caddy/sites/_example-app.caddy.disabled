@@ -1,0 +1,6 @@
+# Template for a new app. Copy to <app>.caddy, set the subdomain and the
+# container name/port from the app's compose.yml, then re-run Ansible.
+status.kamiltrela.com {
+	import common
+	reverse_proxy status-web:3000
+}

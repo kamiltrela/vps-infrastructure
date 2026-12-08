@@ -1,0 +1,30 @@
+name: Lint
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  ansible-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ansible-core ansible-lint
+      - run: ansible-galaxy collection install -r ansible/requirements.yml
+      - run: cp ansible/inventory.example.ini ansible/inventory.ini
+      - run: cd ansible && ansible-lint site.yml
+
+  caddy-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render Caddyfile and validate
+        run: |
+          mkdir -p /tmp/caddy
+          sed -e '/{%/d' -e '/{{/d' ansible/roles/caddy/templates/Caddyfile.j2 > /tmp/caddy/Caddyfile
+          docker run --rm -v /tmp/caddy/Caddyfile:/etc/caddy/Caddyfile:ro \
+            -v "$PWD/caddy/sites:/etc/caddy/sites:ro" \
+            caddy:2 caddy validate --config /etc/caddy/Caddyfile

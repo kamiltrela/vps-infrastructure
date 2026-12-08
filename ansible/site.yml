@@ -1,0 +1,8 @@
+- name: Provision kamiltrela.com VPS
+  hosts: vps
+  become: true
+  roles:
+    - base
+    - docker
+    - deploy_user
+    - caddy
