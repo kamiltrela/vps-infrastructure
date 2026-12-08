@@ -49,7 +49,7 @@ Then point DNS at the VPS: `A` records for `kamiltrela.com`, `www`, and each app
 ## Adding an app
 
 1. In the app repo, add a `Dockerfile`, a `compose.yml` based on `templates/compose.example.yml`, and `.github/workflows/deploy.yml` from `templates/deploy.yml`.
-2. Add repo secrets `VPS_HOST`, `VPS_SSH_KEY` (contents of `ansible/files/deploy_key`), and `VPS_KNOWN_HOSTS` (`ssh-keyscan kamiltrela.com`). Optionally add a `HEALTHCHECK_URL` variable.
+2. Add repo secrets `VPS_HOST`, `VPS_SSH_KEY` (contents of `ansible/files/deploy_key`), and `VPS_KNOWN_HOSTS` (`ssh-keyscan kamiltrela.com`). Add the variable `DEPLOY_ENABLED=true` and, optionally, `HEALTHCHECK_URL`.
 3. Here, copy `caddy/sites/_example-app.caddy.disabled` to `<app>.caddy`, set the subdomain and container, and run `ansible-playbook site.yml`.
 4. Push to `main` in the app repo.
 

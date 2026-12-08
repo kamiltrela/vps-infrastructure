@@ -4,6 +4,9 @@
 #   VPS_HOST       kamiltrela.com
 #   VPS_SSH_KEY    private half of the deploy key (see vps-infrastructure README)
 #   VPS_KNOWN_HOSTS  output of: ssh-keyscan kamiltrela.com
+# Repo variables:
+#   DEPLOY_ENABLED   "true" to turn on the deploy job
+#   HEALTHCHECK_URL  optional, e.g. https://status.kamiltrela.com/api/health
 #
 # The app repo must contain a compose.yml that uses
 #   image: ghcr.io/${GHCR_OWNER}/<app>:${IMAGE_TAG:-latest}
@@ -50,6 +53,7 @@ jobs:
 
   deploy:
     needs: build
+    if: vars.DEPLOY_ENABLED == 'true'   # set this repo variable once the VPS is ready
     runs-on: ubuntu-latest
     environment: production
     steps:
