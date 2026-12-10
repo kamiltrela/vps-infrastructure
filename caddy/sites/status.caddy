@@ -1,0 +1,5 @@
+# Uptime monitor and status page (kamiltrela/uptime-monitor)
+status.kamiltrela.com {
+	import common
+	reverse_proxy status-web:3000
+}
