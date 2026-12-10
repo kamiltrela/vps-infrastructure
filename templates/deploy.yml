@@ -97,6 +97,9 @@ jobs:
         run: |
           echo "Known_hosts has an entry for VPS_HOST:"
           ssh-keygen -F "$HOST" -f ~/.ssh/known_hosts > /dev/null && echo "  yes" || echo "  NO (keyscan the exact value of VPS_HOST)"
+          echo "Fingerprint of the key in VPS_SSH_KEY (compare with: ssh-keygen -lf ansible/files/deploy_key.pub):"
+          ssh-keygen -lf ~/.ssh/id_ed25519 || echo "  (VPS_SSH_KEY is not a valid private key: paste the whole file, BEGIN and END lines included)"
+          grep -q $'\r' ~/.ssh/id_ed25519 && echo "  VPS_SSH_KEY contains Windows line endings (CRLF)"
           echo "Fingerprints in VPS_KNOWN_HOSTS:"
           ssh-keygen -lf ~/.ssh/known_hosts || echo "  (could not parse)"
           echo "Fingerprints the server presents now:"
