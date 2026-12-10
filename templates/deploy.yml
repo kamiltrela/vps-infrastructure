@@ -90,6 +90,18 @@ jobs:
           docker logout ghcr.io
           EOS
 
+      - name: Diagnose SSH failure
+        if: failure()
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          echo "Known_hosts has an entry for VPS_HOST:"
+          ssh-keygen -F "$HOST" -f ~/.ssh/known_hosts > /dev/null && echo "  yes" || echo "  NO (keyscan the exact value of VPS_HOST)"
+          echo "Fingerprints in VPS_KNOWN_HOSTS:"
+          ssh-keygen -lf ~/.ssh/known_hosts || echo "  (could not parse)"
+          echo "Fingerprints the server presents now:"
+          ssh-keyscan -T 10 "$HOST" 2>/dev/null | ssh-keygen -lf - || echo "  (server did not answer on port 22)"
+
       - name: Smoke test
         if: vars.HEALTHCHECK_URL != ''
         run: |
