@@ -1,8 +1,7 @@
-# Portfolio site. Until the Next.js app is deployed this serves a placeholder.
-# When it ships, replace `respond` with: reverse_proxy portfolio:3000
+# Portfolio site (kamiltrela/portfolio)
 kamiltrela.com {
 	import common
-	respond "kamiltrela.com is being rebuilt. Back soon." 200
+	reverse_proxy portfolio:3000
 }
 
 www.kamiltrela.com {
