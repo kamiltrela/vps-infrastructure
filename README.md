@@ -46,6 +46,8 @@ The first run connects as `root`. It turns root login off at the end, so change 
 
 Then point DNS at the VPS: `A` records for `kamiltrela.com`, `www`, and each app subdomain (or a wildcard `*.kamiltrela.com`). Caddy gets certificates on its own once DNS resolves.
 
+> **Using Cloudflare?** Set these records to "DNS only" (grey cloud), or set SSL/TLS mode to **Full (strict)**. With the proxy on and SSL set to "Flexible", Cloudflare talks to the server over HTTP, Caddy redirects it to HTTPS, and browsers get a redirect loop.
+
 ## Adding an app
 
 1. In the app repo, add a `Dockerfile`, a `compose.yml` based on `templates/compose.example.yml`, and `.github/workflows/deploy.yml` from `templates/deploy.yml`.
