@@ -1,0 +1,5 @@
+# Public, read-only Grafana dashboard (monitoring/ in this repo)
+grafana.kamiltrela.com {
+	import common
+	reverse_proxy grafana:3000
+}

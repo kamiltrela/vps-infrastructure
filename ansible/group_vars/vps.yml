@@ -13,3 +13,6 @@ timezone: America/Toronto
 apps_root: /opt/apps
 caddy_root: /opt/caddy
 acme_email: ""   # optional: email for Let's Encrypt expiry notices
+
+monitoring_root: /opt/monitoring
+monitoring_subnet: 172.31.250.0/24   # must match networks.monitoring in monitoring/compose.yml

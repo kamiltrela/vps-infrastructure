@@ -12,12 +12,13 @@ Everything that sets up and runs the Ubuntu 24.04 VPS behind **kamiltrela.com**:
         └─────┬─────┘
               │  Docker network "web"
    ┌──────────┼───────────┬──────────────┐
-portfolio   status     helpdesk       logs ...   (one compose project per app,
-                                                   in /opt/apps/<repo-name>)
+portfolio   status     helpdesk       logs     grafana   (one compose project per app,
+                                                         in /opt/apps/<repo-name>)
 ```
 
 - **Ansible** (`ansible/`) provisions the server: admin user, SSH keys only, no root login, UFW firewall (22/80/443), fail2ban, unattended security upgrades, 2 GB swap, Docker Engine with log rotation, a `deploy` user, and Caddy.
 - **Caddy** (`caddy/sites/*.caddy`) has one file per site. Adding an app means adding a file and re-running Ansible.
+- **Monitoring** (`monitoring/`) runs Prometheus, node-exporter, cAdvisor and Grafana. Ansible installs it to `/opt/monitoring`. The dashboard is public and read-only at https://grafana.kamiltrela.com.
 - **Deploys** (`templates/deploy.yml`) run in each app repo's GitHub Actions: build an image, push it to GHCR, SSH in as `deploy`, `docker compose pull && up -d`, then smoke-test the health URL.
 
 ## First-time setup
@@ -55,6 +56,20 @@ Then point DNS at the VPS: `A` records for `kamiltrela.com`, `www`, and each app
 3. Here, copy `caddy/sites/_example-app.caddy.disabled` to `<app>.caddy`, set the subdomain and container, and run `ansible-playbook site.yml`.
 4. Push to `main` in the app repo.
 
+## Monitoring
+
+```
+node-exporter (host) ──┐
+cAdvisor (containers) ─┼──► Prometheus (15s scrape, 15 days) ──► Grafana ──► grafana.kamiltrela.com
+Caddy :2020/metrics ───┘
+```
+
+- **Host**: CPU, memory, swap, disk, network and load from node-exporter. It runs in the host network namespace so it sees the real network interface. UFW only lets the `monitoring` Docker subnet reach port 9100.
+- **Containers**: CPU, memory and network per container from cAdvisor.
+- **Websites**: requests, status codes, p95 response time and bandwidth per site from Caddy's built-in metrics (`metrics { per_host }`). Caddy serves them on port 2020 inside the `web` network, and that port isn't published.
+- **Grafana**: anonymous visitors get the Viewer role. The dashboard (`monitoring/grafana/dashboards/server.json`) and the data source are provisioned from files, so the server holds no hand-made config. The admin password is generated on your machine on the first run and saved to `ansible/files/grafana_admin_password` (git-ignored).
+- **CI** starts the whole stack with a test Caddy, sends traffic through it, and checks that every target is up and that the dashboard's queries return data.
+
 ## Memory budget (4 GB RAM)
 
 | Service | Limit |
@@ -64,6 +79,7 @@ Then point DNS at the VPS: `A` records for `kamiltrela.com`, `www`, and each app
 | Uptime monitor + Postgres | 512 MB + 256 MB |
 | Helpdesk (.NET + SQLite) | 384 MB |
 | Log explorer | 512 MB |
-| Prometheus + Grafana | 512 MB |
+| Prometheus + Grafana | 256 MB + 192 MB |
+| node-exporter + cAdvisor | 48 MB + 160 MB |
 
 That leaves about 1.5 GB for the OS and spikes, with 2 GB swap as a buffer. Images are built in GitHub Actions, never on the server.

@@ -28,3 +28,72 @@ jobs:
           docker run --rm -v /tmp/caddy/Caddyfile:/etc/caddy/Caddyfile:ro \
             -v "$PWD/caddy/sites:/etc/caddy/sites:ro" \
             caddy:2 caddy validate --config /etc/caddy/Caddyfile
+
+  # Start the monitoring stack and a test Caddy, send traffic through Caddy,
+  # then check that Prometheus scrapes every target and that the dashboard's
+  # Caddy queries return data.
+  monitoring:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Prometheus config
+        run: |
+          docker run --rm -v "$PWD/monitoring/prometheus:/cfg:ro" --entrypoint promtool \
+            prom/prometheus:v3.17.0 check config /cfg/prometheus.yml
+
+      - name: Check dashboard JSON
+        run: jq -e '.uid == "server" and (.panels | length > 0)' monitoring/grafana/dashboards/server.json
+
+      - name: Start test Caddy and monitoring stack
+        run: |
+          docker network create web
+          mkdir -p /tmp/caddy
+          cat > /tmp/caddy/Caddyfile <<'CADDY'
+          {
+          	metrics {
+          		per_host
+          	}
+          }
+          http://test.local:8081 {
+          	reverse_proxy grafana:3000
+          }
+          :2020 {
+          	metrics
+          }
+          CADDY
+          docker run -d --name caddy --network web -p 8081:8081 \
+            -v /tmp/caddy/Caddyfile:/etc/caddy/Caddyfile:ro caddy:2
+          cd monitoring
+          echo "GRAFANA_ADMIN_PASSWORD=ci-only-password" > .env
+          docker compose up -d
+          for i in $(seq 1 30); do curl -fs http://localhost:8081/api/health -H 'Host: test.local' && break; sleep 2; done
+
+      - name: Grafana serves the dashboard to anonymous visitors
+        run: |
+          curl -fsS -H 'Host: test.local' http://localhost:8081/api/dashboards/uid/server | jq -e '.dashboard.title'
+          for i in $(seq 1 20); do curl -fs -o /dev/null -H 'Host: test.local' http://localhost:8081/; done
+
+      - name: Prometheus scrapes every target
+        run: |
+          q() { docker compose -f monitoring/compose.yml exec -T prometheus \
+            wget -qO- "http://localhost:9090/api/v1/query?query=$1"; }
+          for i in $(seq 1 30); do
+            down=$(q 'up' | jq '[.data.result[] | select(.value[1] != "1")] | length')
+            total=$(q 'up' | jq '.data.result | length')
+            echo "targets: $total, down: $down"
+            [ "$total" = 4 ] && [ "$down" = 0 ] && break
+            sleep 5
+          done
+          q 'up' | jq -c '.data.result[] | {job: .metric.job, up: .value[1]}'
+          [ "$total" = 4 ] && [ "$down" = 0 ]
+          q 'caddy_http_request_duration_seconds_count%7Bhandler%3D%22reverse_proxy%22%2Chost%3D%22test.local%22%7D' \
+            | jq -e '.data.result | length > 0'
+          q 'node_memory_MemAvailable_bytes' | jq -e '.data.result | length == 1'
+          q 'container_memory_working_set_bytes%7Bname%3D%22grafana%22%7D' | jq -e '.data.result | length > 0'
+
+      - name: Logs on failure
+        if: failure()
+        run: |
+          docker logs caddy | tail -50
+          docker compose -f monitoring/compose.yml logs --tail 50

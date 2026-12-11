@@ -1,0 +1,46 @@
+- name: Create monitoring directory
+  ansible.builtin.file:
+    path: "{{ monitoring_root }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Copy monitoring stack (compose, Prometheus and Grafana config)
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../monitoring/"
+    dest: "{{ monitoring_root }}/"
+    owner: root
+    group: root
+    mode: "u=rwX,go=rX"
+  notify: Restart monitoring
+
+# The password is generated on your machine the first time and saved to
+# ansible/files/grafana_admin_password (git-ignored), so it stays the same
+# on every run.
+- name: Write Grafana admin password
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ monitoring_root }}/.env"
+    owner: root
+    group: root
+    mode: "0600"
+  notify: Restart monitoring
+
+# node-exporter listens on the host network. Docker's port publishing would
+# skip UFW, but host networking doesn't, so only the monitoring subnet
+# (Prometheus) is let in. Port 9100 stays closed to the internet.
+- name: Allow Prometheus to reach node-exporter
+  community.general.ufw:
+    rule: allow
+    proto: tcp
+    port: "9100"
+    from_ip: "{{ monitoring_subnet }}"
+    comment: prometheus -> node-exporter
+
+- name: Start monitoring stack
+  ansible.builtin.command: docker compose up -d --remove-orphans
+  args:
+    chdir: "{{ monitoring_root }}"
+  register: monitoring_up
+  changed_when: "'Started' in monitoring_up.stderr or 'Created' in monitoring_up.stderr"

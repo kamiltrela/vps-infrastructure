@@ -6,3 +6,4 @@
     - docker
     - deploy_user
     - caddy
+    - monitoring

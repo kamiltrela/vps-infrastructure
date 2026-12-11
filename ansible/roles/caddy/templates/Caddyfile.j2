@@ -1,4 +1,8 @@
 {
+	# Prometheus metrics for every site, labelled by host name.
+	metrics {
+		per_host
+	}
 {% if acme_email %}
 	email {{ acme_email }}
 {% endif %}
@@ -19,3 +23,9 @@
 }
 
 import /etc/caddy/sites/*.caddy
+
+# Metrics for Prometheus. Plain HTTP on the internal "web" Docker network only:
+# port 2020 is not published, so it can't be reached from the internet.
+:2020 {
+	metrics
+}
