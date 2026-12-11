@@ -1,5 +1,9 @@
 # vps-infrastructure
 
+[![Lint](https://github.com/kamiltrela/vps-infrastructure/actions/workflows/lint.yml/badge.svg)](https://github.com/kamiltrela/vps-infrastructure/actions/workflows/lint.yml)
+
+Live dashboard at **[grafana.kamiltrela.com](https://grafana.kamiltrela.com)**.
+
 Everything that sets up and runs the Ubuntu 24.04 VPS behind **kamiltrela.com**: server hardening, Docker, a Caddy reverse proxy with automatic HTTPS, and the deploy pipeline every app repo uses.
 
 ## How it fits together
@@ -83,3 +87,12 @@ Caddy :2020/metrics ───┘
 | node-exporter + cAdvisor | 48 MB + 160 MB |
 
 That leaves about 1.5 GB for the OS and spikes, with 2 GB swap as a buffer. Images are built in GitHub Actions, never on the server.
+
+## Part of kamiltrela.com
+
+Every project runs on one self-managed VPS. The others:
+
+- **Portfolio**: [kamiltrela.com](https://kamiltrela.com) · [source](https://github.com/kamiltrela/portfolio)
+- **Uptime monitor**: [status.kamiltrela.com](https://status.kamiltrela.com) · [source](https://github.com/kamiltrela/uptime-monitor)
+- **Helpdesk**: [helpdesk.kamiltrela.com](https://helpdesk.kamiltrela.com) · [source](https://github.com/kamiltrela/helpdesk)
+- **Log explorer**: [logs.kamiltrela.com](https://logs.kamiltrela.com) · [source](https://github.com/kamiltrela/log-explorer)

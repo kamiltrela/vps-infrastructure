@@ -1,0 +1,23 @@
+# Monthly dependency updates, one grouped PR per ecosystem.
+# Major versions are skipped here and upgraded deliberately.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        update-types: [minor, patch]
+  - package-ecosystem: docker-compose
+    directory: "/monitoring"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      docker-compose:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: [version-update:semver-major]
