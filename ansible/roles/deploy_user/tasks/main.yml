@@ -1,3 +1,11 @@
+- name: Check the deploy key file is a public key
+  ansible.builtin.assert:
+    that: lookup('file', deploy_ssh_pubkey_file) is match('^(ssh-|ecdsa-)')
+    fail_msg: >-
+      {{ deploy_ssh_pubkey_file }} is not a public key. Point deploy_ssh_pubkey_file at
+      files/deploy_key.pub (the .pub file), never the private key.
+    quiet: true
+
 - name: Create deploy user
   ansible.builtin.user:
     name: "{{ deploy_user }}"
