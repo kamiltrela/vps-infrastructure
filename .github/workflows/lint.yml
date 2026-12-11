@@ -8,7 +8,7 @@ jobs:
   ansible-lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -20,7 +20,7 @@ jobs:
   caddy-validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Render Caddyfile and validate
         run: |
           for i in 1 2 3 4 5; do docker pull -q caddy:2 && break; sleep $((i * 10)); done
@@ -36,7 +36,7 @@ jobs:
   monitoring:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Docker Hub's auth endpoint sometimes times out; retry pulls before failing.
       - name: Pull images
