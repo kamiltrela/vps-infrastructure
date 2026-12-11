@@ -1,0 +1,8 @@
+# Log explorer (kamiltrela/log-explorer)
+logs.kamiltrela.com {
+	import common
+	reverse_proxy logs:3000 {
+		# Live tail uses Server-Sent Events: flush immediately
+		flush_interval -1
+	}
+}
