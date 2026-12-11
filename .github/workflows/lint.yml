@@ -97,7 +97,7 @@ jobs:
           [ "$total" = 4 ] && [ "$down" = 0 ]
           sleep 20   # one more scrape so the traffic sent above is in Prometheus
           q 'caddy_http_request_duration_seconds_count' | jq -c '.data.result[].metric'
-          q 'caddy_http_request_duration_seconds_count%7Bhandler%3D%22reverse_proxy%22%2Chost%3D%22test.local%22%7D' \
+          q 'caddy_http_request_duration_seconds_count%7Bhandler%21%3D%22metrics%22%2Chost%3D%22test.local%22%7D' \
             | jq -e '.data.result | length > 0'
           q 'node_memory_MemAvailable_bytes' | jq -e '.data.result | length == 1'
           q 'container_memory_working_set_bytes%7Bname%3D%22grafana%22%7D' | jq -e '.data.result | length > 0'

@@ -324,7 +324,7 @@
       "id": 6,
       "type": "stat",
       "title": "Requests / min",
-      "description": "Requests Caddy proxied to the apps, averaged over 5 minutes.",
+      "description": "Requests to the websites, averaged over 5 minutes.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -342,7 +342,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "60 * sum(rate(caddy_http_request_duration_seconds_count{handler=\"reverse_proxy\"}[5m]))",
+          "expr": "60 * sum(rate(caddy_http_request_duration_seconds_count{job=\"caddy\",handler!=\"metrics\",host!=\"_other\"}[5m]))",
           "instant": true
         }
       ],
@@ -383,7 +383,7 @@
       "id": 7,
       "type": "stat",
       "title": "Server errors (5xx)",
-      "description": "Share of proxied requests that returned a 5xx in the last hour.",
+      "description": "Share of website requests that returned a 5xx in the last hour.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -401,7 +401,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "100 * (sum(rate(caddy_http_request_duration_seconds_count{handler=\"reverse_proxy\",code=~\"5..\"}[1h])) or vector(0)) / clamp_min(sum(rate(caddy_http_request_duration_seconds_count{handler=\"reverse_proxy\"}[1h])), 1e-9)",
+          "expr": "100 * (sum(rate(caddy_http_request_duration_seconds_count{job=\"caddy\",handler!=\"metrics\",host!=\"_other\",code=~\"5..\"}[1h])) or vector(0)) / clamp_min(sum(rate(caddy_http_request_duration_seconds_count{job=\"caddy\",handler!=\"metrics\",host!=\"_other\"}[1h])), 1e-9)",
           "instant": true
         }
       ],
@@ -779,7 +779,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (host) (rate(caddy_http_request_duration_seconds_count{handler=\"reverse_proxy\"}[$__rate_interval]))",
+          "expr": "sum by (host) (rate(caddy_http_request_duration_seconds_count{job=\"caddy\",handler!=\"metrics\",host!=\"_other\"}[$__rate_interval]))",
           "legendFormat": "{{host}}"
         }
       ],
@@ -838,7 +838,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le, host) (rate(caddy_http_request_duration_seconds_bucket{handler=\"reverse_proxy\"}[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le, host) (rate(caddy_http_request_duration_seconds_bucket{job=\"caddy\",handler!=\"metrics\",host!=\"_other\"}[5m])))",
           "legendFormat": "{{host}}"
         }
       ],
@@ -897,7 +897,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (code) (rate(caddy_http_request_duration_seconds_count{handler=\"reverse_proxy\"}[$__rate_interval]))",
+          "expr": "sum by (code) (rate(caddy_http_request_duration_seconds_count{job=\"caddy\",handler!=\"metrics\",host!=\"_other\"}[$__rate_interval]))",
           "legendFormat": "{{code}}"
         }
       ],
@@ -956,7 +956,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (host) (rate(caddy_http_response_size_bytes_sum{handler=\"reverse_proxy\"}[$__rate_interval])) * 8",
+          "expr": "sum by (host) (rate(caddy_http_response_size_bytes_sum{job=\"caddy\",handler!=\"metrics\",host!=\"_other\"}[$__rate_interval])) * 8",
           "legendFormat": "{{host}}"
         }
       ],
