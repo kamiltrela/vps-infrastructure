@@ -6,8 +6,14 @@
 
 - name: Install base packages
   ansible.builtin.apt:
-    name: [ufw, fail2ban, unattended-upgrades, curl, ca-certificates, htop, git]
+    name: [ufw, fail2ban, unattended-upgrades, cron, curl, ca-certificates, htop, git]
     state: present
+
+- name: Make sure cron is running (minimal images ship without it)
+  ansible.builtin.service:
+    name: cron
+    state: started
+    enabled: true
 
 - name: Set timezone
   community.general.timezone:
