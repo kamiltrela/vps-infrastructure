@@ -1,0 +1,5 @@
+# Helpdesk (kamiltrela/helpdesk)
+helpdesk.kamiltrela.com {
+	import common
+	reverse_proxy helpdesk:8080
+}
